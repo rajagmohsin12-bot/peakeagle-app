@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.rajagmohsin12_bot.twa",
+        "sha256_cert_fingerprints": ["2F:5B:10:6D:2A:EF:1C:86:2A:63:1B:C0:17:63:87:CF:64:95:02:74:28:B6:30:54:5F:AD:8D:8B:6B:3F:F7:82"]
+      }
+    }]

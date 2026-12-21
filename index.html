@@ -1,18 +1,1885 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>PeakEagle Delivery</title>
-  <link rel="manifest" href="manifest.json">
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js');
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0B1120;
+      --navy-2: #111827;
+      --navy-3: #1E293B;
+      --surface: #FFFFFF;
+      --bg: #F1F5F9;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --subtle: #94A3B8;
+      --emerald: #10B981;
+      --emerald-dark: #059669;
+      --emerald-soft: #ECFDF5;
+      --amber: #F59E0B;
+      --amber-dark: #D97706;
+      --amber-soft: #FFFBEB;
+      --rose: #EF4444;
+      --rose-soft: #FEF2F2;
+      --blue: #2563EB;
+      --blue-soft: #EFF6FF;
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 2px 6px rgba(11, 17, 32, 0.04), 0 8px 24px rgba(11, 17, 32, 0.04);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
-    window.location.replace("https://google.com");
-  </script>
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ================= SPLASH SCREEN ================= */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      background: var(--navy);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    #splashScreen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .splash-emblem {
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--amber) 0%, #FBBF24 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--navy);
+      box-shadow: 0 18px 40px rgba(245, 158, 11, 0.35);
+      margin-bottom: 20px;
+      animation: emblemPop 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes emblemPop {
+      0% { transform: scale(0.75); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .splash-title {
+      color: #FFFFFF;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+    }
+    .splash-sub {
+      color: #94A3B8;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+    .splash-bar-wrap {
+      width: 180px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 32px;
+    }
+    .splash-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--amber), var(--emerald));
+      border-radius: 999px;
+      animation: loadProgress 1.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    @keyframes loadProgress {
+      to { width: 100%; }
+    }
+
+    /* ================= APP SHELL ================= */
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      padding-bottom: calc(86px + var(--safe-bottom));
+      position: relative;
+    }
+
+    /* Top Header */
+    .app-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--amber) 0%, #FBBF24 100%);
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.1;
+    }
+    .brand-loc {
+      font-size: 10px;
+      color: #94A3B8;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .gps-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6EE7B7;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .gps-chip.warn {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.38);
+      color: #FCD34D;
+    }
+    .gps-chip.off {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.38);
+      color: #FCA5A5;
+    }
+    .gps-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    }
+
+    /* Main Content */
+    .screen {
+      padding: 16px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.2px;
+      margin-bottom: 3px;
+    }
+    .section-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    /* ================= DUTY HERO ================= */
+    .duty-hero {
+      background: linear-gradient(145deg, var(--navy) 0%, #162238 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 14px 32px rgba(11, 17, 32, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+    .duty-hero::before {
+      content: '';
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      right: -50px;
+      top: -60px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .duty-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.18);
+      color: #CBD5E1;
+    }
+    .duty-pill.live {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6EE7B7;
+    }
+    .duty-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .id-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #E2E8F0;
+      letter-spacing: 0.4px;
+    }
+    .hero-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin-bottom: 8px;
+      position: relative;
+    }
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      position: relative;
+    }
+    .tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #E2E8F0;
+    }
+    .tag.amber {
+      background: rgba(245, 158, 11, 0.18);
+      color: #FCD34D;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .quick-load {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      position: relative;
+    }
+    .quick-load input {
+      flex: 1;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .quick-load input::placeholder { color: #94A3B8; }
+    .quick-load button {
+      border: none;
+      background: var(--amber);
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 0 18px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    /* Primary Actions */
+    .cta-duty {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 17px 18px;
+      background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-dark) 100%);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.32);
+      transition: transform 0.14s ease;
+    }
+    .cta-duty:active { transform: scale(0.98); }
+    .cta-duty.checkout {
+      background: linear-gradient(135deg, var(--rose) 0%, #DC2626 100%);
+      box-shadow: 0 10px 24px rgba(239, 68, 68, 0.3);
+    }
+
+    .action-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .tile-btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--navy);
+      border-radius: 14px;
+      padding: 13px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+    }
+    .tile-btn:active { transform: scale(0.97); }
+
+    /* ================= FORMS ================= */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .span-2 { grid-column: 1 / -1; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      margin-bottom: 6px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      outline: none;
+      transition: 0.16s;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+    }
+    .issue-calc {
+      margin-top: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--emerald-dark);
+    }
+
+    /* Partner Selector Pills */
+    .partner-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .p-pill {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--navy);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+    .p-pill.active {
+      background: var(--navy);
+      color: var(--amber);
+      border-color: var(--navy);
+    }
+
+    .btn-amber {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--amber) 0%, #FBBF24 100%);
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(245, 158, 11, 0.28);
+    }
+    .btn-amber:disabled { opacity: 0.6; }
+
+    /* ================= DOCUMENT VAULT ================= */
+    .vault-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .vault-card.verified {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+    .vault-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .vault-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .vault-card.verified .vault-icon {
+      background: var(--emerald);
+      color: #FFFFFF;
+    }
+    .vault-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .vault-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .vault-card.verified .vault-status {
+      color: var(--emerald-dark);
+    }
+    .vault-btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--navy);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* ================= ADMIN COMMAND CENTER ================= */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.5px;
+    }
+    .kpi-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-top: 2px;
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--subtle);
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 12px 14px 12px 40px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      box-shadow: var(--shadow-card);
+    }
+    .search-wrap input:focus { border-color: var(--amber); }
+
+    .seg {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: #E2E8F0;
+      padding: 3px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .seg.three { grid-template-columns: repeat(3, 1fr); }
+    .seg button {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .seg button.active {
+      background: #FFFFFF;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(11, 17, 32, 0.08);
+    }
+
+    .rider-row {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+    }
+    .rider-row:active { transform: scale(0.985); border-color: var(--amber); }
+    .r-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--navy);
+      color: var(--amber);
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .r-meta { flex: 1; min-width: 0; }
+    .r-name { font-size: 14px; font-weight: 700; color: var(--navy); }
+    .r-sub { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.on { background: var(--emerald-soft); color: var(--emerald-dark); }
+    .badge.off { background: var(--bg); color: var(--muted); }
+    .badge.amber { background: var(--amber-soft); color: var(--amber-dark); }
+
+    /* ================= BOTTOM TAB BAR ================= */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + var(--safe-bottom));
+      z-index: 60;
+    }
+    .tab-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 2px;
+      color: var(--subtle);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-item.active { color: var(--navy); }
+    .tab-item.active svg { color: var(--emerald); }
+
+    /* ================= LIVE WEBRTC CAMERA MODAL ================= */
+    .cam-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 17, 32, 0.96);
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: #FFFFFF;
+      text-align: center;
+    }
+    .cam-title { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .cam-sub { font-size: 12px; color: #94A3B8; margin-top: 4px; }
+    .cam-circle {
+      width: 248px;
+      height: 248px;
+      border-radius: 50%;
+      border: 4px solid var(--emerald);
+      padding: 6px;
+      margin: 22px 0;
+      position: relative;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 0 0 10px rgba(16, 185, 129, 0.14);
+    }
+    .cam-circle video,
+    .cam-circle canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      transform: scaleX(-1);
+    }
+    .cam-actions {
+      width: 100%;
+      max-width: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cam-error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #FCA5A5;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      max-width: 300px;
+    }
+
+    /* ================= SLIDE-UP SHEET ================= */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 17, 32, 0.58);
+      z-index: 120;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 26px 26px 0 0;
+      padding: 10px 18px calc(26px + var(--safe-bottom));
+      animation: sheetUp 0.22s ease-out;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-grip {
+      width: 42px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 999px;
+      margin: 4px auto 14px;
+    }
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .chip-btn.blue { background: var(--blue-soft); color: var(--blue); border-color: #BFDBFE; }
+    .chip-btn.amber { background: var(--amber-soft); color: var(--amber-dark); border-color: #FDE68A; }
+    .chip-btn.red { background: var(--rose-soft); color: var(--rose); border-color: #FECACA; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 250;
+      box-shadow: 0 12px 30px rgba(11, 17, 32, 0.3);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.success { background: #065F46; }
+    .toast.error { background: #991B1B; }
+  </style>
 </head>
-<body style="background:#0B1120;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
-  <p>Loading PeakEagle Delivery...</p>
+<body>
+
+  <!-- ================= SPLASH SCREEN ================= -->
+  <div id="splashScreen">
+    <div class="splash-emblem">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L3 7l9 5 9-5-9-5z"/>
+        <path d="M3 17l9 5 9-5"/>
+        <path d="M3 12l9 5 9-5"/>
+      </svg>
+    </div>
+    <div class="splash-title">PeakEagle Delivery</div>
+    <div class="splash-sub">Dubai Fleet Operations</div>
+    <div class="splash-bar-wrap"><div class="splash-bar"></div></div>
+  </div>
+
+  <!-- ================= MAIN APP ================= -->
+  <div class="app-shell">
+
+    <!-- Top App Bar -->
+    <header class="app-bar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L3 7l9 5 9-5-9-5z"/>
+            <path d="M3 17l9 5 9-5"/>
+            <path d="M3 12l9 5 9-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">PeakEagle Delivery</div>
+          <div class="brand-loc">Dubai · UAE</div>
+        </div>
+      </div>
+      <div class="gps-chip" id="topGpsChip" onclick="refreshGpsBadge()">
+        <span class="gps-dot"></span>
+        <span id="topGpsText">GPS Active</span>
+      </div>
+    </header>
+
+    <!-- ========== TAB 1: DUTY & GPS ========== -->
+    <main class="screen" id="tabDuty">
+      <div class="duty-hero">
+        <div class="hero-top">
+          <span class="duty-pill" id="heroDutyPill">
+            <span class="dot"></span>
+            <span id="heroDutyText">Off Duty</span>
+          </span>
+          <span class="id-badge" id="heroIdBadge">PE-ID</span>
+        </div>
+        <div class="hero-name" id="heroName">Welcome, Captain</div>
+        <div class="hero-tags">
+          <span class="tag" id="heroPlate">No Bike Plate</span>
+          <span class="tag amber" id="heroPartner">No Partner</span>
+        </div>
+        <div class="quick-load">
+          <input type="text" id="quickIdInput" placeholder="Rider ID, Phone, or Bike Plate" />
+          <button type="button" onclick="loadRiderByInput()">Load</button>
+        </div>
+      </div>
+
+      <button type="button" class="cta-duty" id="primaryDutyBtn" onclick="openLiveCamera()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        <span id="primaryDutyLabel">Start Shift · Live Camera</span>
+      </button>
+
+      <div class="action-pair">
+        <button type="button" class="tile-btn" onclick="updateLiveGpsOnly()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.3">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          Ping Live GPS
+        </button>
+        <button type="button" class="tile-btn" onclick="switchTab('docs')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.3">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          Document Vault
+        </button>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="section-title">Shift Security</div>
+        <div class="section-sub" id="dutyLastSeen">Live camera & GPS verification enabled. Gallery uploads disabled.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="badge on">Live Camera Only</span>
+          <span class="badge amber">Dubai Time Sync</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========== TAB 2: MY PROFILE ========== -->
+    <main class="screen hidden" id="tabProfile">
+      <form id="riderProfileForm" onsubmit="saveProfile(event)">
+        <input type="hidden" id="pRiderId" />
+
+        <div class="card">
+          <div class="section-title">Rider Identity</div>
+          <div class="section-sub">Register or update your details</div>
+          <div class="form-grid">
+            <div class="field span-2">
+              <label>Full Name *</label>
+              <input type="text" id="pName" required placeholder="As per Emirates ID" />
+            </div>
+            <div class="field">
+              <label>UAE Mobile *</label>
+              <input type="tel" id="pPhone" required placeholder="050XXXXXXX" />
+            </div>
+            <div class="field">
+              <label>Emirates ID *</label>
+              <input type="text" id="pEid" required placeholder="784-XXXX-XXXXXXX-X" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Vehicle & Zone</div>
+          <div class="section-sub">Bike assignment & operating area</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Bike Plate *</label>
+              <input type="text" id="pPlate" required placeholder="DXB 12345" />
+            </div>
+            <div class="field">
+              <label>LA Number</label>
+              <input type="text" id="pLa" placeholder="Permit / LA No." />
+            </div>
+            <div class="field">
+              <label>Bike Issue Date</label>
+              <input type="date" id="pIssueDate" onchange="calcDaysSinceIssue()" />
+              <div class="issue-calc" id="daysSinceIssue"></div>
+            </div>
+            <div class="field">
+              <label>Working Area *</label>
+              <input type="text" id="pArea" required placeholder="Marina, Deira..." />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Delivery Partner *</div>
+          <div class="section-sub">Select your assigned fleet</div>
+          <input type="hidden" id="pPartner" required />
+          <div class="partner-pills" id="partnerPills">
+            <button type="button" class="p-pill" data-val="Noon Minutes" onclick="selectPartner(this)">Noon Minutes</button>
+            <button type="button" class="p-pill" data-val="Keeta" onclick="selectPartner(this)">Keeta</button>
+            <button type="button" class="p-pill" data-val="Careem Food" onclick="selectPartner(this)">Careem Food</button>
+            <button type="button" class="p-pill" data-val="Talabat" onclick="selectPartner(this)">Talabat</button>
+            <button type="button" class="p-pill" data-val="Deliveroo" onclick="selectPartner(this)">Deliveroo</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-amber" id="btnSaveProfile">Save Rider Profile</button>
+      </form>
+    </main>
+
+    <!-- ========== TAB 3: DOCUMENT VAULT ========== -->
+    <main class="screen hidden" id="tabDocs">
+      <div class="card" style="padding:14px 16px;">
+        <div class="section-title">Document Vault</div>
+        <div class="section-sub" style="margin-bottom:0;">Documents sync directly to your secure PeakEagle Google Drive folder.</div>
+      </div>
+
+      <div class="vault-card" id="vCardEid">
+        <div class="vault-left">
+          <div class="vault-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          </div>
+          <div>
+            <div class="vault-title">Emirates ID</div>
+            <div class="vault-status" id="vStatEid">Pending upload</div>
+          </div>
+        </div>
+        <label class="vault-btn">
+          Upload
+          <input type="file" id="docEid" accept="image/*,application/pdf" hidden onchange="uploadSingleDoc('docEmiratesId','vCardEid','vStatEid', this)" />
+        </label>
+      </div>
+
+      <div class="vault-card" id="vCardLic">
+        <div class="vault-left">
+          <div class="vault-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div>
+            <div class="vault-title">UAE Driving License</div>
+            <div class="vault-status" id="vStatLic">Pending upload</div>
+          </div>
+        </div>
+        <label class="vault-btn">
+          Upload
+          <input type="file" id="docLic" accept="image/*,application/pdf" hidden onchange="uploadSingleDoc('docLicense','vCardLic','vStatLic', this)" />
+        </label>
+      </div>
+
+      <div class="vault-card" id="vCardMul">
+        <div class="vault-left">
+          <div class="vault-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <div>
+            <div class="vault-title">Bike Mulkiya</div>
+            <div class="vault-status" id="vStatMul">Pending upload</div>
+          </div>
+        </div>
+        <label class="vault-btn">
+          Upload
+          <input type="file" id="docMul" accept="image/*,application/pdf" hidden onchange="uploadSingleDoc('docMulkiya','vCardMul','vStatMul', this)" />
+        </label>
+      </div>
+    </main>
+
+    <!-- ========== TAB 4: ADMIN COMMAND CENTER ========== -->
+    <main class="screen hidden" id="tabAdmin">
+      <!-- Login View -->
+      <div class="card" id="adminLoginView" style="margin-top:16px;">
+        <div style="text-align:center;margin-bottom:18px;">
+          <div class="brand-icon" style="width:48px;height:48px;margin:0 auto 12px;border-radius:14px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div class="section-title" style="font-size:18px;">Admin Command Center</div>
+          <div class="section-sub" style="margin-bottom:0;">Authorized supervisors only</div>
+        </div>
+        <form onsubmit="handleAdminLogin(event)">
+          <div class="field" style="margin-bottom:12px;">
+            <label>Email Address</label>
+            <input type="email" id="aEmail" required placeholder="admin@peakeagle.com" />
+          </div>
+          <div class="field" style="margin-bottom:16px;">
+            <label>Password</label>
+            <input type="password" id="aPass" required placeholder="Enter password" />
+          </div>
+          <button type="submit" class="btn-amber" id="btnAdminSign">Sign In</button>
+        </form>
+      </div>
+
+      <!-- Authenticated Command Center -->
+      <div id="adminDashView" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <div>
+            <div style="font-size:16px;font-weight:800;" id="aUserName">Admin</div>
+            <div style="font-size:11px;font-weight:600;color:var(--muted);" id="aUserRole">Super Admin</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="chip-btn" onclick="refreshAdmin()">Refresh</button>
+            <button class="chip-btn red" onclick="logoutAdmin()">Logout</button>
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpiFleet">0</div>
+            <div class="kpi-lbl">Total Fleet</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpiDuty" style="color:var(--emerald);">0</div>
+            <div class="kpi-lbl">Active On-Duty</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpiNoon" style="color:var(--amber-dark);">0</div>
+            <div class="kpi-lbl">Noon Riders</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="kpiKeeta" style="color:var(--blue);">0</div>
+            <div class="kpi-lbl">Keeta Riders</div>
+          </div>
+        </div>
+
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="adminSearch" placeholder="Search Name, Plate, LA No, Phone, Partner, Area..." oninput="renderFleetList()" />
+        </div>
+
+        <div class="seg" id="adminSegBar">
+          <button type="button" class="active" id="segFleet" onclick="switchAdminSub('fleet')">Fleet</button>
+          <button type="button" id="segAtt" onclick="switchAdminSub('att')">Selfie Logs</button>
+          <button type="button" class="hidden" id="segRoles" onclick="switchAdminSub('roles')">Roles</button>
+        </div>
+
+        <div id="fleetList"></div>
+        <div id="attLogList" class="hidden"></div>
+
+        <div id="rolesPanel" class="hidden">
+          <div class="card">
+            <div class="section-title">Add / Update Supervisor</div>
+            <div class="section-sub">Control edit & delete permissions</div>
+            <form onsubmit="saveUserRole(event)">
+              <div class="form-grid">
+                <div class="field span-2"><label>Email *</label><input type="email" id="uEmail" required placeholder="supervisor@peakeagle.com" /></div>
+                <div class="field"><label>Name *</label><input type="text" id="uName" required placeholder="Full Name" /></div>
+                <div class="field"><label>Password</label><input type="password" id="uPass" placeholder="For new user" /></div>
+                <div class="field span-2">
+                  <label>Role</label>
+                  <select id="uRole">
+                    <option value="Supervisor">Supervisor</option>
+                    <option value="Viewer">Viewer</option>
+                    <option value="Super Admin">Super Admin</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:flex;gap:18px;margin:12px 0;font-size:13px;font-weight:600;">
+                <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="uEdit" checked /> CanEdit</label>
+                <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="uDelete" /> CanDelete</label>
+              </div>
+              <button type="submit" class="btn-amber">Save Supervisor</button>
+            </form>
+          </div>
+          <div id="usersList"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Fixed Bottom Tab Bar -->
+    <nav class="tab-bar">
+      <button class="tab-item active" id="navDuty" onclick="switchTab('duty')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        <span>Duty & GPS</span>
+      </button>
+      <button class="tab-item" id="navProfile" onclick="switchTab('profile')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>My Profile</span>
+      </button>
+      <button class="tab-item" id="navDocs" onclick="switchTab('docs')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Documents</span>
+      </button>
+      <button class="tab-item" id="navAdmin" onclick="switchTab('admin')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Admin</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================= STRICT LIVE WEBRTC CAMERA MODAL ================= -->
+  <div class="cam-modal hidden" id="camModal">
+    <div class="cam-title" id="camTitle">Live Shift Verification</div>
+    <div class="cam-sub">Front camera stream only · Gallery disabled</div>
+
+    <div class="cam-circle">
+      <video id="liveVideo" autoplay playsinline muted></video>
+      <canvas id="snapCanvas" class="hidden"></canvas>
+    </div>
+
+    <div class="cam-error hidden" id="camError"></div>
+
+    <div class="cam-actions">
+      <button type="button" class="cta-duty" id="btnSnapSubmit" onclick="captureAndSubmitShift()">
+        Capture & Check-In
+      </button>
+      <button type="button" class="chip-btn" style="justify-content:center;background:transparent;color:#CBD5E1;border-color:rgba(255,255,255,0.2);" onclick="closeLiveCamera()">
+        Cancel
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= EXECUTIVE RIDER SHEET (ADMIN) ================= -->
+  <div class="sheet-backdrop hidden" id="riderSheet" onclick="if(event.target===this) closeSheet()">
+    <div class="sheet">
+      <div class="sheet-grip"></div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    let activeRider = null;
+    let currentUser = null;
+    let allRiders = [];
+    let allAttendance = [];
+    let allUsers = [];
+    let cameraStream = null;
+    let toastTimer = null;
+
+    /* ========== Splash & Init ========== */
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        const splash = document.getElementById('splashScreen');
+        splash.classList.add('fade-out');
+        setTimeout(() => splash.classList.add('hidden'), 420);
+      }, 1500);
+
+      refreshGpsBadge();
+      const savedId = localStorage.getItem('pe_rider_id');
+      if (savedId) {
+        document.getElementById('quickIdInput').value = savedId;
+        loadRiderByInput(savedId, true);
+      }
+    });
+
+    /* ========== Helpers ========== */
+    function toast(msg, type) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast ' + (type || '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3800);
+    }
+
+    function esc(v) {
+      return String(v || '').replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
+
+    function switchTab(tab) {
+      const map = { duty: 'tabDuty', profile: 'tabProfile', docs: 'tabDocs', admin: 'tabAdmin' };
+      const navMap = { duty: 'navDuty', profile: 'navProfile', docs: 'navDocs', admin: 'navAdmin' };
+      Object.keys(map).forEach(k => {
+        document.getElementById(map[k]).classList.toggle('hidden', k !== tab);
+        document.getElementById(navMap[k]).classList.toggle('active', k === tab);
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function refreshGpsBadge() {
+      const chip = document.getElementById('topGpsChip');
+      const txt = document.getElementById('topGpsText');
+      chip.className = 'gps-chip warn';
+      txt.textContent = 'Locating...';
+      if (!navigator.geolocation) {
+        chip.className = 'gps-chip off';
+        txt.textContent = 'No GPS';
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        () => { chip.className = 'gps-chip'; txt.textContent = 'GPS Active'; },
+        () => { chip.className = 'gps-chip off'; txt.textContent = 'GPS Off'; },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function getLiveGps() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) return reject(new Error('GPS not supported on this device.'));
+        navigator.geolocation.getCurrentPosition(
+          pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          () => reject(new Error('Please enable Location/GPS permission.')),
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+        );
+      });
+    }
+
+    /* ========== Partner Pills & Issue Date Calc ========== */
+    function selectPartner(btn) {
+      document.querySelectorAll('.p-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('pPartner').value = btn.dataset.val;
+    }
+
+    function calcDaysSinceIssue() {
+      const val = document.getElementById('pIssueDate').value;
+      const out = document.getElementById('daysSinceIssue');
+      if (!val) { out.textContent = ''; return; }
+      const d = new Date(val);
+      const diff = Math.floor((Date.now() - d.getTime()) / (1000 * 60 * 60 * 24));
+      out.textContent = diff >= 0 ? `${diff} days since issue` : 'Future date selected';
+    }
+
+    /* ========== Rider Loading & Profile ========== */
+    function applyRider(r) {
+      activeRider = r;
+      localStorage.setItem('pe_rider_id', r.RiderID);
+      document.getElementById('quickIdInput').value = r.RiderID;
+      document.getElementById('heroIdBadge').textContent = r.RiderID;
+      document.getElementById('heroName').textContent = r.Name || 'Captain';
+      document.getElementById('heroPlate').textContent = r.BikePlate || 'No Bike Plate';
+      document.getElementById('heroPartner').textContent = r.Partner || 'Fleet';
+
+      const onDuty = r.Status === 'On Duty';
+      const pill = document.getElementById('heroDutyPill');
+      pill.className = 'duty-pill ' + (onDuty ? 'live' : '');
+      document.getElementById('heroDutyText').textContent = r.Status || 'Off Duty';
+
+      const btn = document.getElementById('primaryDutyBtn');
+      btn.classList.toggle('checkout', onDuty);
+      document.getElementById('primaryDutyLabel').textContent = onDuty
+        ? 'End Shift · Live Camera'
+        : 'Start Shift · Live Camera';
+
+      if (r.LastSeen) {
+        document.getElementById('dutyLastSeen').textContent = 'Last verified: ' + r.LastSeen;
+      }
+
+      // Populate Profile form
+      document.getElementById('pRiderId').value = r.RiderID || '';
+      document.getElementById('pName').value = r.Name || '';
+      document.getElementById('pPhone').value = r.Phone || '';
+      document.getElementById('pEid').value = r.EmiratesID || '';
+      document.getElementById('pPlate').value = r.BikePlate || '';
+      document.getElementById('pLa').value = r.LANumber || '';
+      document.getElementById('pIssueDate').value = r.BikeIssueDate ? String(r.BikeIssueDate).slice(0, 10) : '';
+      document.getElementById('pArea').value = r.Area || '';
+      document.getElementById('pPartner').value = r.Partner || '';
+      document.querySelectorAll('.p-pill').forEach(b => {
+        b.classList.toggle('active', b.dataset.val === r.Partner);
+      });
+      calcDaysSinceIssue();
+
+      if (r.DocsFolderURL) {
+        markVaultVerified('vCardEid', 'vStatEid');
+        markVaultVerified('vCardLic', 'vStatLic');
+        markVaultVerified('vCardMul', 'vStatMul');
+      }
+    }
+
+    function markVaultVerified(cardId, statId) {
+      document.getElementById(cardId).classList.add('verified');
+      document.getElementById(statId).textContent = 'Verified / Uploaded';
+    }
+
+    function loadRiderByInput(forcedId, silent) {
+      const q = (forcedId || document.getElementById('quickIdInput').value || '').trim();
+      if (!q) return toast('Enter Rider ID, Phone, or Bike Plate', 'error');
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res.success) {
+            applyRider(res.rider);
+            if (!silent) toast('Rider loaded: ' + res.rider.Name, 'success');
+          } else if (!silent) {
+            toast(res.message, 'error');
+          }
+        })
+        .withFailureHandler(err => toast(err.message, 'error'))
+        .lookupRider(q);
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      const partner = document.getElementById('pPartner').value;
+      if (!partner) return toast('Please select a Delivery Partner', 'error');
+
+      const btn = document.getElementById('btnSaveProfile');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.textContent = 'Save Rider Profile';
+          if (res.success) {
+            toast(res.message, 'success');
+            loadRiderByInput(res.riderId, true);
+            switchTab('duty');
+          } else {
+            toast(res.message, 'error');
+          }
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.textContent = 'Save Rider Profile';
+          toast(err.message, 'error');
+        })
+        .saveRiderProfile({
+          riderId: document.getElementById('pRiderId').value,
+          name: document.getElementById('pName').value,
+          phone: document.getElementById('pPhone').value,
+          emiratesId: document.getElementById('pEid').value,
+          bikePlate: document.getElementById('pPlate').value,
+          laNumber: document.getElementById('pLa').value,
+          bikeIssueDate: document.getElementById('pIssueDate').value,
+          partner: partner,
+          area: document.getElementById('pArea').value
+        });
+    }
+
+    /* ========== Document Vault Instant Upload ========== */
+    function readAndCompress(file) {
+      return new Promise((resolve, reject) => {
+        if (file.type && file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = e => {
+            const img = new Image();
+            img.onload = () => {
+              const c = document.createElement('canvas');
+              const maxW = 1200;
+              let w = img.width, h = img.height;
+              if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+              c.width = w; c.height = h;
+              c.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve(c.toDataURL('image/jpeg', 0.72));
+            };
+            img.src = e.target.result;
+          };
+          reader.onerror = () => reject(new Error('Failed to read image'));
+          reader.readAsDataURL(file);
+        } else {
+          const reader = new FileReader();
+          reader.onload = e => resolve(e.target.result);
+          reader.onerror = () => reject(new Error('Failed to read file'));
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+
+    async function uploadSingleDoc(fieldKey, cardId, statId, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (!activeRider || !activeRider.RiderID) {
+        input.value = '';
+        toast('Please save/load your profile first', 'error');
+        switchTab('profile');
+        return;
+      }
+      document.getElementById(statId).textContent = 'Uploading...';
+      try {
+        const dataUrl = await readAndCompress(file);
+        const payload = {
+          riderId: activeRider.RiderID,
+          name: activeRider.Name,
+          phone: activeRider.Phone,
+          emiratesId: activeRider.EmiratesID,
+          bikePlate: activeRider.BikePlate,
+          laNumber: activeRider.LANumber,
+          bikeIssueDate: activeRider.BikeIssueDate,
+          partner: activeRider.Partner,
+          area: activeRider.Area
+        };
+        payload[fieldKey] = dataUrl;
+
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res.success) {
+              markVaultVerified(cardId, statId);
+              toast('Uploaded to Google Drive', 'success');
+            } else {
+              document.getElementById(statId).textContent = 'Upload failed';
+              toast(res.message, 'error');
+            }
+          })
+          .withFailureHandler(err => {
+            document.getElementById(statId).textContent = 'Upload failed';
+            toast(err.message, 'error');
+          })
+          .saveRiderProfile(payload);
+      } catch (err) {
+        document.getElementById(statId).textContent = 'Upload failed';
+        toast(err.message, 'error');
+      }
+    }
+
+    /* ========== STRICT LIVE WEBRTC CAMERA (NO GALLERY) ========== */
+    async function openLiveCamera() {
+      const riderId = (activeRider && activeRider.RiderID) || document.getElementById('quickIdInput').value.trim();
+      if (!riderId) return toast('Load your Rider ID first', 'error');
+
+      const modal = document.getElementById('camModal');
+      const video = document.getElementById('liveVideo');
+      const canvas = document.getElementById('snapCanvas');
+      const errBox = document.getElementById('camError');
+      const btn = document.getElementById('btnSnapSubmit');
+
+      const isOut = activeRider && activeRider.Status === 'On Duty';
+      document.getElementById('camTitle').textContent = isOut ? 'End Shift Verification' : 'Start Shift Verification';
+      btn.textContent = isOut ? 'Capture & Check-Out' : 'Capture & Check-In';
+      btn.classList.toggle('checkout', isOut);
+      btn.disabled = true;
+      errBox.classList.add('hidden');
+      video.classList.remove('hidden');
+      canvas.classList.add('hidden');
+      modal.classList.remove('hidden');
+
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('Live camera API unavailable on this browser.');
+        }
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } },
+          audio: false
+        });
+        video.srcObject = cameraStream;
+        await video.play();
+        btn.disabled = false;
+      } catch (err) {
+        errBox.textContent = 'Camera access denied. Please allow camera permission for live check-in.';
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function stopCameraStream() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+    }
+
+    function closeLiveCamera() {
+      stopCameraStream();
+      document.getElementById('camModal').classList.add('hidden');
+    }
+
+    async function captureAndSubmitShift() {
+      const video = document.getElementById('liveVideo');
+      const canvas = document.getElementById('snapCanvas');
+      const btn = document.getElementById('btnSnapSubmit');
+      const riderId = (activeRider && activeRider.RiderID) || document.getElementById('quickIdInput').value.trim();
+      const type = (activeRider && activeRider.Status === 'On Duty') ? 'Check-Out' : 'Check-In';
+
+      if (!cameraStream || video.videoWidth === 0) {
+        return toast('Camera stream not ready', 'error');
+      }
+
+      // Snap live frame to canvas & compress to JPEG
+      const size = Math.min(video.videoWidth, video.videoHeight, 480);
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const sx = (video.videoWidth - size) / 2;
+      const sy = (video.videoHeight - size) / 2;
+      ctx.drawImage(video, sx, sy, size, size, 0, 0, size, size);
+      const selfieDataUrl = canvas.toDataURL('image/jpeg', 0.62);
+
+      video.classList.add('hidden');
+      canvas.classList.remove('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Verifying GPS & Saving...';
+
+      try {
+        const gps = await getLiveGps();
+        google.script.run
+          .withSuccessHandler(res => {
+            btn.disabled = false;
+            if (res.success) {
+              closeLiveCamera();
+              toast(res.message, 'success');
+              if (activeRider) {
+                activeRider.Status = res.status;
+                activeRider.LastSeen = res.timestamp;
+                applyRider(activeRider);
+              }
+            } else {
+              btn.textContent = 'Retry ' + type;
+              toast(res.message, 'error');
+            }
+          })
+          .withFailureHandler(err => {
+            btn.disabled = false;
+            btn.textContent = 'Retry ' + type;
+            toast(err.message, 'error');
+          })
+          .recordAttendance({ riderId, type, lat: gps.lat, lng: gps.lng, selfieDataUrl });
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Retry ' + type;
+        toast(err.message, 'error');
+      }
+    }
+
+    async function updateLiveGpsOnly() {
+      const riderId = (activeRider && activeRider.RiderID) || document.getElementById('quickIdInput').value.trim();
+      if (!riderId) return toast('Load your Rider ID first', 'error');
+      try {
+        const gps = await getLiveGps();
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res.success) {
+              document.getElementById('dutyLastSeen').textContent = 'Last ping: ' + res.lastSeen;
+              toast('Live GPS updated', 'success');
+            } else {
+              toast(res.message, 'error');
+            }
+          })
+          .withFailureHandler(err => toast(err.message, 'error'))
+          .updateLiveLocation({ riderId, lat: gps.lat, lng: gps.lng });
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    }
+
+    /* ========== ADMIN COMMAND CENTER ========== */
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnAdminSign');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+          if (res.success) {
+            currentUser = res.user;
+            document.getElementById('adminLoginView').classList.add('hidden');
+            document.getElementById('adminDashView').classList.remove('hidden');
+            document.getElementById('aUserName').textContent = currentUser.name;
+            document.getElementById('aUserRole').textContent = currentUser.role;
+            const isSuper = currentUser.role === 'Super Admin';
+            document.getElementById('segRoles').classList.toggle('hidden', !isSuper);
+            document.getElementById('adminSegBar').classList.toggle('three', isSuper);
+            refreshAdmin();
+          } else {
+            toast(res.message, 'error');
+          }
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+          toast(err.message, 'error');
+        })
+        .adminLogin(document.getElementById('aEmail').value, document.getElementById('aPass').value);
+    }
+
+    function logoutAdmin() {
+      currentUser = null;
+      document.getElementById('adminDashView').classList.add('hidden');
+      document.getElementById('adminLoginView').classList.remove('hidden');
+      document.getElementById('aPass').value = '';
+    }
+
+    function switchAdminSub(tab) {
+      document.getElementById('segFleet').classList.toggle('active', tab === 'fleet');
+      document.getElementById('segAtt').classList.toggle('active', tab === 'att');
+      document.getElementById('segRoles').classList.toggle('active', tab === 'roles');
+      document.getElementById('fleetList').classList.toggle('hidden', tab !== 'fleet');
+      document.getElementById('attLogList').classList.toggle('hidden', tab !== 'att');
+      document.getElementById('rolesPanel').classList.toggle('hidden', tab !== 'roles');
+    }
+
+    function refreshAdmin() {
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res.success) return toast('Failed to load fleet data', 'error');
+          allRiders = res.riders || [];
+          allAttendance = res.attendance || [];
+          allUsers = res.users || [];
+
+          document.getElementById('kpiFleet').textContent = allRiders.length;
+          document.getElementById('kpiDuty').textContent = allRiders.filter(r => r.Status === 'On Duty').length;
+          document.getElementById('kpiNoon').textContent = allRiders.filter(r => r.Partner === 'Noon Minutes').length;
+          document.getElementById('kpiKeeta').textContent = allRiders.filter(r => r.Partner === 'Keeta').length;
+
+          renderFleetList();
+          renderAttLogs();
+          renderUsers();
+        })
+        .withFailureHandler(err => toast(err.message, 'error'))
+        .getAdminDashboardData();
+    }
+
+    function renderFleetList() {
+      const q = (document.getElementById('adminSearch').value || '').toLowerCase().trim();
+      const filtered = allRiders.filter(r => !q ||
+        [r.RiderID, r.Name, r.Phone, r.BikePlate, r.LANumber, r.Partner, r.Area]
+          .some(v => String(v || '').toLowerCase().includes(q))
+      );
+      const box = document.getElementById('fleetList');
+      if (!filtered.length) {
+        box.innerHTML = '<div class="card" style="text-align:center;color:#94A3B8;">No riders found.</div>';
+        return;
+      }
+      box.innerHTML = filtered.map(r => {
+        const init = String(r.Name || 'R').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+        const isOn = r.Status === 'On Duty';
+        return `
+          <div class="rider-row" onclick="openRiderSheet('${esc(r.RiderID)}')">
+            <div class="r-avatar">${esc(init)}</div>
+            <div class="r-meta">
+              <div class="r-name">${esc(r.Name)}</div>
+              <div class="r-sub">${esc(r.BikePlate)} · ${esc(r.Partner)} · ${esc(r.Area)}</div>
+            </div>
+            <span class="badge ${isOn ? 'on' : 'off'}">${esc(r.Status)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAttLogs() {
+      const q = (document.getElementById('adminSearch').value || '').toLowerCase().trim();
+      const filtered = allAttendance.filter(a => !q ||
+        [a.RiderID, a.Name, a.BikePlate, a.Partner, a.Type]
+          .some(v => String(v || '').toLowerCase().includes(q))
+      ).slice(0, 60);
+
+      const box = document.getElementById('attLogList');
+      if (!filtered.length) {
+        box.innerHTML = '<div class="card" style="text-align:center;color:#94A3B8;">No selfie logs yet.</div>';
+        return;
+      }
+      box.innerHTML = filtered.map(a => `
+        <div class="card" style="padding:13px 14px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:13px;font-weight:700;">${esc(a.Name)} <span style="color:#64748B;">(${esc(a.RiderID)})</span></div>
+              <div style="font-size:11px;color:#64748B;margin-top:2px;">${esc(a.Timestamp)} · ${esc(a.Partner)}</div>
+            </div>
+            <span class="badge ${a.Type === 'Check-In' ? 'on' : 'amber'}">${esc(a.Type)}</span>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            ${a.MapsLink ? `<a href="${esc(a.MapsLink)}" target="_blank" class="chip-btn blue">Maps Pin</a>` : ''}
+            ${a.SelfieURL ? `<a href="${esc(a.SelfieURL)}" target="_blank" class="chip-btn amber">View Selfie</a>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderUsers() {
+      document.getElementById('usersList').innerHTML = allUsers.map(u => `
+        <div class="card" style="padding:13px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:13px;font-weight:700;">${esc(u.Name)} <span class="badge amber">${esc(u.Role)}</span></div>
+            <div style="font-size:11px;color:#64748B;margin-top:2px;">${esc(u.Email)} · Edit:${u.CanEdit ? 'Yes' : 'No'} · Del:${u.CanDelete ? 'Yes' : 'No'}</div>
+          </div>
+          ${u.Email.toLowerCase() !== 'admin@peakeagle.com'
+            ? `<button class="chip-btn red" onclick="removeSupervisor('${esc(u.Email)}')">Remove</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function openRiderSheet(riderId) {
+      const r = allRiders.find(x => x.RiderID === riderId);
+      if (!r) return;
+      const mapsUrl = (r.LastLat !== '' && r.LastLng !== '') ? `https://www.google.com/maps?q=${r.LastLat},${r.LastLng}` : '';
+      const canEdit = currentUser && currentUser.canEdit;
+      const canDelete = currentUser && currentUser.canDelete;
+      const riderLogs = allAttendance.filter(a => a.RiderID === r.RiderID).slice(0, 5);
+
+      document.getElementById('sheetBody').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+          <div>
+            <div style="font-size:19px;font-weight:800;">${esc(r.Name)}</div>
+            <div style="font-size:12px;color:#64748B;">${esc(r.RiderID)} · ${esc(r.BikePlate)} · ${esc(r.Partner)}</div>
+          </div>
+          <span class="badge ${r.Status === 'On Duty' ? 'on' : 'off'}">${esc(r.Status)}</span>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          ${mapsUrl ? `<a href="${esc(mapsUrl)}" target="_blank" class="chip-btn blue">Live GPS Map</a>` : ''}
+          ${r.DocsFolderURL ? `<a href="${esc(r.DocsFolderURL)}" target="_blank" class="chip-btn amber">Drive Folder</a>` : ''}
+        </div>
+
+        <div id="sheetDocLinks" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div>
+
+        <div class="form-grid" style="margin-bottom:14px;">
+          <div class="field"><label>Phone</label><input id="ePhone" value="${esc(r.Phone)}" ${canEdit ? '' : 'disabled'} /></div>
+          <div class="field"><label>LA Number</label><input id="eLa" value="${esc(r.LANumber)}" ${canEdit ? '' : 'disabled'} /></div>
+          <div class="field"><label>Emirates ID</label><input id="eEid" value="${esc(r.EmiratesID)}" ${canEdit ? '' : 'disabled'} /></div>
+          <div class="field"><label>Area</label><input id="eArea" value="${esc(r.Area)}" ${canEdit ? '' : 'disabled'} /></div>
+          <div class="field span-2">
+            <label>Duty Status</label>
+            <select id="eStatus" ${canEdit ? '' : 'disabled'}>
+              <option value="Active" ${r.Status==='Active'?'selected':''}>Active</option>
+              <option value="On Duty" ${r.Status==='On Duty'?'selected':''}>On Duty</option>
+              <option value="Off Duty" ${r.Status==='Off Duty'?'selected':''}>Off Duty</option>
+              <option value="Inactive" ${r.Status==='Inactive'?'selected':''}>Inactive</option>
+            </select>
+          </div>
+        </div>
+
+        ${riderLogs.length ? `
+          <div style="margin-bottom:14px;">
+            <div style="font-size:11px;font-weight:800;color:#64748B;text-transform:uppercase;margin-bottom:6px;">Recent Selfie History</div>
+            ${riderLogs.map(l => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F1F5F9;font-size:12px;">
+                <span><strong>${esc(l.Type)}</strong> · ${esc(l.Timestamp)}</span>
+                ${l.SelfieURL ? `<a href="${esc(l.SelfieURL)}" target="_blank" class="chip-btn" style="padding:4px 8px;font-size:11px;">Selfie</a>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <div style="display:flex;gap:10px;">
+          ${canEdit ? `<button class="btn-amber" style="flex:1;" onclick="updateRiderFromSheet('${esc(r.RiderID)}')">Save Changes</button>` : ''}
+          ${canDelete ? `<button class="chip-btn red" onclick="deleteRiderFromSheet('${esc(r.RiderID)}')">Delete</button>` : ''}
+        </div>
+      `;
+
+      document.getElementById('riderSheet').classList.remove('hidden');
+
+      google.script.run
+        .withSuccessHandler(res => {
+          const el = document.getElementById('sheetDocLinks');
+          if (!el || !res.files || !res.files.length) return;
+          el.innerHTML = res.files.map(f =>
+            `<a href="${esc(f.url)}" target="_blank" class="chip-btn">${esc(f.name)}</a>`
+          ).join('');
+        })
+        .getRiderFiles(r.DocsFolderURL);
+    }
+
+    function closeSheet() {
+      document.getElementById('riderSheet').classList.add('hidden');
+    }
+
+    function updateRiderFromSheet(riderId) {
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res.success) {
+            toast('Rider updated', 'success');
+            closeSheet();
+            refreshAdmin();
+          } else {
+            toast(res.message, 'error');
+          }
+        })
+        .withFailureHandler(err => toast(err.message, 'error'))
+        .adminUpdateRider({
+          RiderID: riderId,
+          Phone: document.getElementById('ePhone').value,
+          LANumber: document.getElementById('eLa').value,
+          EmiratesID: document.getElementById('eEid').value,
+          Area: document.getElementById('eArea').value,
+          Status: document.getElementById('eStatus').value
+        });
+    }
+
+    function deleteRiderFromSheet(riderId) {
+      if (!confirm('Delete rider ' + riderId + ' permanently?')) return;
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res.success) {
+            toast(res.message, 'success');
+            closeSheet();
+            refreshAdmin();
+          } else {
+            toast(res.message, 'error');
+          }
+        })
+        .withFailureHandler(err => toast(err.message, 'error'))
+        .adminDeleteRider(riderId);
+    }
+
+    function saveUserRole(e) {
+      e.preventDefault();
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res.success) {
+            toast(res.message, 'success');
+            document.getElementById('uEmail').value = '';
+            document.getElementById('uName').value = '';
+            document.getElementById('uPass').value = '';
+            refreshAdmin();
+          } else {
+            toast(res.message, 'error');
+          }
+        })
+        .withFailureHandler(err => toast(err.message, 'error'))
+        .saveAdminUser({
+          email: document.getElementById('uEmail').value,
+          name: document.getElementById('uName').value,
+          password: document.getElementById('uPass').value,
+          role: document.getElementById('uRole').value,
+          canEdit: document.getElementById('uEdit').checked,
+          canDelete: document.getElementById('uDelete').checked
+        });
+    }
+
+    function removeSupervisor(email) {
+      if (!confirm('Remove ' + email + '?')) return;
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res.success) {
+            toast(res.message, 'success');
+            refreshAdmin();
+          } else {
+            toast(res.message, 'error');
+          }
+        })
+        .withFailureHandler(err => toast(err.message, 'error'))
+        .deleteAdminUser(email);
+    }
+  </script>
 </body>
 </html>
